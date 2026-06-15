@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Check-in | Império Vimercati</title>
+
+  <style>
+    :root {
+      --bg: #070604;
+      --card: #11100d;
+      --card2: #18140f;
+      --gold: #d69638;
+      --gold2: #f4c56c;
+      --text: #fff7ed;
+      --muted: #bfae93;
+      --line: rgba(214, 150, 56, .35);
+      --ok: #55d98b;
+      --danger: #ff6b4a;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 80% 10%, rgba(214,150,56,.18), transparent 28%),
+        radial-gradient(circle at 10% 90%, rgba(214,150,56,.13), transparent 25%),
+        linear-gradient(160deg, #030201, #120f0b 55%, #050403);
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      padding-bottom: 110px;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: 36px 36px;
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .app {
+      width: min(520px, 100%);
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 24px 18px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(7,6,4,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(214,150,56,.2);
+    }
+
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .crown {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--gold2);
+      font-size: 24px;
+      background: #080604;
+      box-shadow: 0 0 25px rgba(214,150,56,.18);
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      text-transform: uppercase;
+      font-size: 1.35rem;
+      line-height: 1;
+      letter-spacing: .02em;
+    }
+
+    h1 span {
+      display: block;
+      color: var(--gold2);
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: .04em;
+    }
+
+    .insta {
+      color: var(--gold2);
+      text-decoration: none;
+      font-size: .78rem;
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .count {
+      margin-top: 16px;
+      background: linear-gradient(135deg, rgba(214,150,56,.18), rgba(0,0,0,.25));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .count small {
+      color: var(--muted);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .timer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .timer div {
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(214,150,56,.22);
+      border-radius: 14px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .timer b {
+      display: block;
+      color: var(--text);
+      font-size: 1.25rem;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    }
+
+    .timer span {
+      color: var(--gold2);
+      font-size: .62rem;
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+
+    .progress {
+      padding: 14px 18px 0;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .step {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.13);
+      overflow: hidden;
+    }
+
+    .step.active,
+    .step.done {
+      background: linear-gradient(90deg, var(--gold2), var(--gold));
+    }
+
+    .step-label {
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: .8rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    main {
+      padding: 18px;
+    }
+
+    .screen {
+      display: none;
+      animation: show .22s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes show {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-card,
+    .card {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)),
+        rgba(17,16,13,.94);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    }
+
+    .hero-card {
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      bottom: -85px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 45% 40%, #f6b04f 0 14%, #9a4e18 15% 30%, #361506 31% 45%, transparent 46%);
+      opacity: .45;
+      filter: blur(2px);
+    }
+
+    .tagline {
+      color: var(--gold2);
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-size: .72rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      line-height: 1.05;
+      font-family: Georgia, "Times New Roman", serif;
+      text-transform: uppercase;
+      max-width: 330px;
+    }
+
+    .quick {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: .98rem;
+      max-width: 320px;
+    }
+
+    .quick strong {
+      color: var(--gold2);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      color: var(--gold2);
+      display: block;
+      font-size: .75rem;
+      text-transform: uppercase;
+      font-weight: 900;
+      letter-spacing: .08em;
+      margin-bottom: 7px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid rgba(214,150,56,.3);
+      border-radius: 16px;
+      min-height: 52px;
+      background: rgba(0,0,0,.36);
+      color: var(--text);
+      padding: 13px 14px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--gold2);
+      box-shadow: 0 0 0 4px rgba(214,150,56,.12);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: .85rem;
+      line-height: 1.45;
+      margin-top: -4px;
+      margin-bottom: 14px;
+    }
+
+    .chips,
+    .times {
+      display: grid;
+      gap: 9px;
+    }
+
+    .times {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .chip,
+    .time {
+      border: 1px solid rgba(214,150,56,.3);
+      color: var(--text);
+      background: rgba(0,0,0,.3);
+      border-radius: 16px;
+      padding: 13px 10px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: .92rem;
+    }
+
+    .chip.active,
+    .time.active {
+      border-color: var(--gold2);
+      color: var(--gold2);
+      background: rgba(214,150,56,.16);
+    }
+
+    .menu {
+      display: grid;
+      gap: 12px;
+    }
+
+    .product {
+      background: rgba(0,0,0,.28);
+      border: 1px solid rgba(214,150,56,.28);
+      border-radius: 20px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .product h3 {
+      font-size: 1.08rem;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .product p {
+      color: var(--muted);
+      font-size: .85rem;
+      line-height: 1.35;
+    }
+
+    .product small {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--gold2);
+      font-weight: 900;
+    }
+
+    .qty {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(0,0,0,.34);
+      border: 1px solid rgba(214,150,56,.25);
+      border-radius: 999px;
+      padding: 6px;
+    }
+
+    .qty button {
+      width: 33px;
+      height: 33px;
+      border-radius: 50%;
+      border: 0;
+      background: linear-gradient(135deg, var(--gold2), var(--gold));
+      color: #080604;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .qty b {
+      min-width: 22px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .cart-mini {
+      margin-bottom: 14px;
+      padding: 12px;
+      background: rgba(214,150,56,.12);
+      border: 1px solid rgba(214,150,56,.3);
+      border-radius: 18px;
+      color: var(--gold2);
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .review {
+      display: grid;
+      gap: 12px;
+    }
+
+    .review-box {
+      border: 1px solid rgba(214,150,56,.25);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(0,0,0,.28);
+    }
+
+    .review-box h3 {
+      color: var(--gold2);
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .09em;
+      margin-bottom: 8px;
+    }
+
+    .review-box p {
+      color: var(--text);
+      line-height: 1.45;
+      font-size: .94rem;
+      white-space: pre-wrap;
+    }
+
+    .receipt {
+      font-size: .86rem;
+      color: var(--muted);
+      max-height: 260px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    .bottom {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: rgba(7,6,4,.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(214,150,56,.25);
+      padding: 12px;
+    }
+
+    .bottom-inner {
+      width: min(520px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: 10px;
+    }
+
+    button {
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .btn {
+      min-height: 54px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      background: linear-gradient(135deg, var(--gold2), var(--gold));
+      color: #080604;
+      box-shadow: 0 12px 35px rgba(214,150,56,.22);
+    }
+
+    .btn.secondary {
+      background: rgba(0,0,0,.35);
+      color: var(--text);
+      border: 1px solid rgba(214,150,56,.35);
+      box-shadow: none;
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: #17130e;
+      border: 1px solid rgba(214,150,56,.4);
+      color: var(--text);
+      padding: 13px 15px;
+      border-radius: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+      z-index: 30;
+      width: min(430px, calc(100% - 28px));
+      text-align: center;
+      box-shadow: 0 15px 45px rgba(0,0,0,.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    a {
+      color: var(--gold2);
+    }
+
+    @media (max-width: 380px) {
+      h2 {
+        font-size: 1.55rem;
+      }
+
+      .times {
+        grid-template-columns: 1fr;
+      }
+
+      .bottom-inner {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">
+          <div class="crown">♛</div>
+          <h1>
+            Império
+            <span>Vimercati</span>
+          </h1>
+        </div>
+
+        <a class="insta" href="https://instagram.com/imperiovimercati" target="_blank">
+          Instagram
+        </a>
+      </div>
+
+      <div class="count">
+        <small>Inauguração em 14/07/2026</small>
+        <div class="timer">
+          <div><b id="d">00</b><span>Dias</span></div>
+          <div><b id="h">00</b><span>Horas</span></div>
+          <div><b id="m">00</b><span>Min</span></div>
+          <div><b id="s">00</b><span>Seg</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="progress">
+      <div class="steps">
+        <div class="step active"></div>
+        <div class="step"></div>
+        <div class="step"></div>
+        <div class="step"></div>
+      </div>
+
+      <div class="step-label">
+        <span id="stepName">Você</span>
+        <span id="stepCount">1 de 4</span>
+      </div>
+    </div>
+
+    <main>
+      <!-- PASSO 1 -->
+      <section class="screen active" data-title="Você">
+        <div class="hero-card">
+          <div class="tagline">Check-in de inauguração</div>
+          <h2>Letícia te convida para ajudar esse sonho começar.</h2>
+          <p class="quick">
+            Faça sua pré-reserva. No final, o comprovante vai direto para o WhatsApp dela.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label>Seu nome</label>
+            <input id="nome" placeholder="Digite seu nome" autocomplete="name" />
+          </div>
+
+          <div class="field">
+            <label>Seu WhatsApp</label>
+            <input id="telefone" placeholder="(27) 99999-9999" inputmode="tel" autocomplete="tel" />
+          </div>
+        </div>
+      </section>
+
+      <!-- PASSO 2 -->
+      <section class="screen" data-title="Entrega">
+        <div class="card">
+          <div class="field">
+            <label>Bairro</label>
+            <input id="bairro" placeholder="Ex: Porto de Santana" />
+          </div>
+
+          <div class="field">
+            <label>Endereço</label>
+            <input id="endereco" placeholder="Rua, número e complemento" />
+          </div>
+
+          <div class="field">
+            <label>Referência</label>
+            <input id="referencia" placeholder="Ex: portão azul, perto da praça..." />
+          </div>
+
+          <div class="field">
+            <label>Horário para receber</label>
+            <div class="times" id="horarios"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASSO 3 -->
+      <section class="screen" data-title="Pedido">
+        <div class="cart-mini">
+          <span>Seu pedido</span>
+          <span id="cartCount">0 itens</span>
+        </div>
+
+        <div class="menu" id="menu"></div>
+      </section>
+
+      <!-- PASSO 4 -->
+      <section class="screen" data-title="Finalizar">
+        <div class="card review">
+          <div class="field">
+            <label>Pagamento</label>
+            <select id="pagamento">
+              <option value="">Escolha</option>
+              <option>Pix</option>
+              <option>Dinheiro</option>
+              <option>Cartão de crédito</option>
+              <option>Cartão de débito</option>
+              <option>Combinar no WhatsApp</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Observação</label>
+            <textarea id="obs" placeholder="Ex: sem cebola, maionese separada..."></textarea>
+          </div>
+
+          <div class="chips">
+            <button class="chip" type="button" data-obs="Sem cebola">Sem cebola</button>
+            <button class="chip" type="button" data-obs="Sem tomate">Sem tomate</button>
+            <button class="chip" type="button" data-obs="Maionese separada">Maionese separada</button>
+            <button class="chip" type="button" data-obs="Avisar antes de sair">Avisar antes de sair</button>
+          </div>
+
+          <div class="review-box">
+            <h3>Resumo</h3>
+            <p id="resumo">Preencha os dados para ver o resumo.</p>
+          </div>
+
+          <div class="review-box">
+            <h3>Comprovante</h3>
+            <div class="receipt" id="comprovante"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="bottom">
+    <div class="bottom-inner">
+      <button class="btn secondary" id="backBtn" type="button">Voltar</button>
+      <button class="btn" id="nextBtn" type="button">Continuar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CONFIG = {
+      nomeEstabelecimento: "Império Vimercati",
+      whatsappLeticia: "5527992390217",
+      instagram: "@imperiovimercati",
+      dataTexto: "14/07/2026",
+      dataInauguracao: "2026-07-14T18:00:00-03:00",
+      relogioPublico: "https://worldtimeapi.org/api/timezone/America/Sao_Paulo"
+    };
+
+    const produtos = [
+      {
+        id: "classico",
+        nome: "Império Clássico",
+        desc: "Brioche, artesanal 180g, cheddar, salada e maionese da casa.",
+        tag: "Mais pedido"
+      },
+      {
+        id: "imperador",
+        nome: "Imperador",
+        desc: "Duplo artesanal, cheddar duplo, bacon, ovo e molho especial.",
+        tag: "Reforçado"
+      },
+      {
+        id: "bacon",
+        nome: "Reino Bacon",
+        desc: "Artesanal com cheddar cremoso, bacon e molho da casa.",
+        tag: "Bacon"
+      },
+      {
+        id: "cheddar",
+        nome: "Nobre Cheddar",
+        desc: "Carne artesanal, brioche, cheddar e cebola caramelizada.",
+        tag: "Cheddar"
+      },
+      {
+        id: "combo",
+        nome: "Combo do Império",
+        desc: "Lanche artesanal + batata + molho especial.",
+        tag: "Combo"
+      },
+      {
+        id: "batata",
+        nome: "Batata Real",
+        desc: "Batata crocante com molho especial da casa.",
+        tag: "Porção"
+      }
+    ];
+
+    const horarios = [
+      "18:00 às 18:30",
+      "18:30 às 19:00",
+      "19:00 às 19:30",
+      "19:30 às 20:00",
+      "20:00 às 20:30",
+      "20:30 às 21:00",
+      "21:00 às 21:30",
+      "21:30 às 22:00"
+    ];
+
+    const state = {
+      step: 0,
+      cart: {},
+      horario: horarios[0],
+      clockOffset: 0
+    };
+
+    const screens = [...document.querySelectorAll(".screen")];
+    const progress = [...document.querySelectorAll(".step")];
+
+    const $ = id => document.getElementById(id);
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function maskPhone(value) {
+      const n = value.replace(/\D/g, "").slice(0, 11);
+      if (n.length <= 2) return n;
+      if (n.length <= 7) return `(${n.slice(0, 2)}) ${n.slice(2)}`;
+      return `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`;
+    }
+
+    function renderHorarios() {
+      $("horarios").innerHTML = horarios.map(h => `
+        <button class="time ${h === state.horario ? "active" : ""}" type="button" data-horario="${h}">
+          ${h}
+        </button>
+      `).join("");
+    }
+
+    function renderMenu() {
+      $("menu").innerHTML = produtos.map(p => `
+        <div class="product">
+          <div>
+            <h3>${p.nome}</h3>
+            <p>${p.desc}</p>
+            <small>${p.tag} · preço no WhatsApp</small>
+          </div>
+
+          <div class="qty">
+            <button type="button" data-minus="${p.id}">−</button>
+            <b id="qtd-${p.id}">${state.cart[p.id] || 0}</b>
+            <button type="button" data-plus="${p.id}">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function cartItems() {
+      return produtos
+        .filter(p => state.cart[p.id] > 0)
+        .map(p => ({ ...p, qtd: state.cart[p.id] }));
+    }
+
+    function updateCartCount() {
+      const total = cartItems().reduce((acc, item) => acc + item.qtd, 0);
+      $("cartCount").textContent = total === 1 ? "1 item" : `${total} itens`;
+    }
+
+    function dados() {
+      return {
+        nome: $("nome").value.trim(),
+        telefone: $("telefone").value.trim(),
+        bairro: $("bairro").value.trim(),
+        endereco: $("endereco").value.trim(),
+        referencia: $("referencia").value.trim(),
+        pagamento: $("pagamento").value.trim(),
+        obs: $("obs").value.trim()
+      };
+    }
+
+    function pedidoTexto() {
+      const items = cartItems();
+
+      if (!items.length) return "Nenhum item selecionado.";
+
+      return items.map(item => `• ${item.qtd}x ${item.nome}`).join("\n");
+    }
+
+    function gerarId() {
+      const d = new Date();
+      const data =
+        String(d.getDate()).padStart(2, "0") +
+        String(d.getMonth() + 1).padStart(2, "0") +
+        String(d.getHours()).padStart(2, "0") +
+        String(d.getMinutes()).padStart(2, "0");
+
+      return "IV-" + data + "-" + Math.floor(Math.random() * 900 + 100);
+    }
+
+    function comprovante(id = "gerado ao enviar") {
+      const d = dados();
+
+      return `*CHECK-IN DE INAUGURAÇÃO*
+*${CONFIG.nomeEstabelecimento}*
+Pedido: *${id}*
+
+Olá, Letícia! Quero ajudar na inauguração e reservar meu pedido.
+
+*Cliente*
+Nome: ${d.nome || "-"}
+WhatsApp: ${d.telefone || "-"}
+
+*Entrega*
+Bairro: ${d.bairro || "-"}
+Endereço: ${d.endereco || "-"}
+Referência: ${d.referencia || "-"}
+Horário: ${state.horario}
+
+*Pedido*
+${pedidoTexto()}
+
+*Pagamento*
+${d.pagamento || "-"}
+
+*Observação*
+${d.obs || "-"}
+
+Inauguração: ${CONFIG.dataTexto}
+Instagram: ${CONFIG.instagram}`;
+    }
+
+    function atualizarResumo() {
+      const d = dados();
+
+      $("resumo").textContent =
+`Cliente: ${d.nome || "-"}
+Entrega: ${d.bairro || "-"} · ${state.horario}
+Pedido:
+${pedidoTexto()}`;
+
+      $("comprovante").textContent = comprovante();
+    }
+
+    function validateStep() {
+      const d = dados();
+
+      if (state.step === 0) {
+        if (!d.nome || !d.telefone) {
+          toast("Preencha seu nome e WhatsApp.");
+          return false;
+        }
+      }
+
+      if (state.step === 1) {
+        if (!d.bairro || !d.endereco) {
+          toast("Preencha bairro e endereço.");
+          return false;
+        }
+      }
+
+      if (state.step === 2) {
+        if (!cartItems().length) {
+          toast("Escolha pelo menos um item.");
+          return false;
+        }
+      }
+
+      if (state.step === 3) {
+        if (!d.pagamento) {
+          toast("Escolha a forma de pagamento.");
+          return false;
+        }
+      }
+
+      return true;
+    }
+
+    function showStep() {
+      screens.forEach((screen, index) => {
+        screen.classList.toggle("active", index === state.step);
+      });
+
+      progress.forEach((bar, index) => {
+        bar.classList.toggle("active", index === state.step);
+        bar.classList.toggle("done", index < state.step);
+      });
+
+      $("stepName").textContent = screens[state.step].dataset.title;
+      $("stepCount").textContent = `${state.step + 1} de 4`;
+
+      $("backBtn").disabled = state.step === 0;
+      $("nextBtn").textContent = state.step === 3 ? "Enviar WhatsApp" : "Continuar";
+
+      atualizarResumo();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function next() {
+      if (!validateStep()) return;
+
+      if (state.step < 3) {
+        state.step++;
+        showStep();
+        return;
+      }
+
+      const id = gerarId();
+      const texto = comprovante(id);
+      const url = `https://wa.me/${CONFIG.whatsappLeticia}?text=${encodeURIComponent(texto)}`;
+      window.open(url, "_blank");
+      toast("Comprovante pronto. Agora envie no WhatsApp.");
+    }
+
+    function back() {
+      if (state.step > 0) {
+        state.step--;
+        showStep();
+      }
+    }
+
+    async function sincronizarRelogio() {
+      try {
+        const res = await fetch(CONFIG.relogioPublico, { cache: "no-store" });
+        const data = await res.json();
+        state.clockOffset = new Date(data.datetime).getTime() - Date.now();
+      } catch {
+        state.clockOffset = 0;
+      }
+    }
+
+    function countdown() {
+      const target = new Date(CONFIG.dataInauguracao).getTime();
+      const now = Date.now() + state.clockOffset;
+      const diff = target - now;
+
+      if (diff <= 0) {
+        $("d").textContent = "00";
+        $("h").textContent = "00";
+        $("m").textContent = "00";
+        $("s").textContent = "00";
+        return;
+      }
+
+      const dias = Math.floor(diff / 86400000);
+      const horas = Math.floor((diff / 3600000) % 24);
+      const min = Math.floor((diff / 60000) % 60);
+      const seg = Math.floor((diff / 1000) % 60);
+
+      $("d").textContent = String(dias).padStart(2, "0");
+      $("h").textContent = String(horas).padStart(2, "0");
+      $("m").textContent = String(min).padStart(2, "0");
+      $("s").textContent = String(seg).padStart(2, "0");
+    }
+
+    document.addEventListener("click", e => {
+      const time = e.target.closest("[data-horario]");
+      if (time) {
+        state.horario = time.dataset.horario;
+        renderHorarios();
+        atualizarResumo();
+      }
+
+      const plus = e.target.closest("[data-plus]");
+      if (plus) {
+        const id = plus.dataset.plus;
+        state.cart[id] = (state.cart[id] || 0) + 1;
+        $(`qtd-${id}`).textContent = state.cart[id];
+        updateCartCount();
+        atualizarResumo();
+      }
+
+      const minus = e.target.closest("[data-minus]");
+      if (minus) {
+        const id = minus.dataset.minus;
+        state.cart[id] = Math.max(0, (state.cart[id] || 0) - 1);
+        $(`qtd-${id}`).textContent = state.cart[id];
+        updateCartCount();
+        atualizarResumo();
+      }
+
+      const chip = e.target.closest("[data-obs]");
+      if (chip) {
+        const texto = chip.dataset.obs;
+        const obs = $("obs");
+
+        chip.classList.toggle("active");
+
+        if (!obs.value.includes(texto)) {
+          obs.value = obs.value.trim() ? obs.value.trim() + "; " + texto : texto;
+        } else {
+          obs.value = obs.value
+            .replace("; " + texto, "")
+            .replace(texto, "")
+            .trim();
+        }
+
+        atualizarResumo();
+      }
+    });
+
+    document.addEventListener("input", e => {
+      if (e.target.id === "telefone") {
+        e.target.value = maskPhone(e.target.value);
+      }
+
+      atualizarResumo();
+    });
+
+    document.addEventListener("change", atualizarResumo);
+
+    $("nextBtn").addEventListener("click", next);
+    $("backBtn").addEventListener("click", back);
+
+    renderHorarios();
+    renderMenu();
+    updateCartCount();
+    showStep();
+
+    sincronizarRelogio().then(countdown);
+    setInterval(countdown, 1000);
+  </script>
+</body>
+</html>
